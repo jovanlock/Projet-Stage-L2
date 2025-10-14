@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS stagiaires (
     telephone VARCHAR(20),
     email VARCHAR(100),
     etablissement VARCHAR(100),
+    niveau varchar(50),
     date_debut DATE,
     date_fin DATE
 );
