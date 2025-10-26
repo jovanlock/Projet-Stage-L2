@@ -1,15 +1,20 @@
-const mysql = require('mysql2');
+const { Pool } = require('pg');
 
-const connection = mysql.createConnection({
+const pool = new Pool({
     host: process.env.DB_HOST || 'localhost',
-    user: process.env.DB_USER || 'root',
+    user: process.env.DB_USER || 'postgres',
     password: process.env.DB_PASS || '',
-    database: process.env.DB_NAME || 'entreprise'
+    database: process.env.DB_NAME || 'entreprise',
+    port: process.env.DB_PORT || 5432
 });
 
-connection.connect(err => {
-    if(err) throw err;
-    console.log('Connecté à MySQL');
+pool.on('connect', () => {
+    console.log('Connecté à PostgreSQL');
 });
 
-module.exports = connection;
+pool.on('error', (err) => {
+    console.error('Erreur inattendue sur le client PostgreSQL', err);
+    process.exit(-1);
+});
+
+module.exports = pool;

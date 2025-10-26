@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
-export default function AjouterStagiaire() {
+export default function AjouterStagiaire({ refreshStagiaires }) {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     nom: "",
@@ -10,21 +10,28 @@ export default function AjouterStagiaire() {
     telephone: "",
     email: "",
     etablissement: "",
-    niveau:"",
+    niveau: "",
     date_debut: "",
     date_fin: "",
   });
 
-  const handleChange = (e) => {
+  const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    axios
-      .post("http://localhost:5000/api/stagiaires", formData)
-      .then(() => navigate("/liste"))
-      .catch((err) => console.error(err));
+    try {
+      // Ajouter le stagiaire via l'API
+      await axios.post("http://localhost:5000/api/stagiaires", formData);
+
+      // Mettre à jour le state global dans App.jsx
+      if (refreshStagiaires) refreshStagiaires();
+
+      // Rediriger vers la liste des stagiaires
+      navigate("/liste");
+    } catch (error) {
+      console.error("Erreur d’ajout :", error);
+    }
   };
 
   return (
@@ -43,11 +50,16 @@ export default function AjouterStagiaire() {
             />
           </div>
         ))}
+
         <div className="form-actions">
           <button type="submit" className="submit-btn">
             Ajouter
           </button>
-          <button type="button" className="cancel-btn" onClick={() => navigate("/liste")}>
+          <button
+            type="button"
+            className="cancel-btn"
+            onClick={() => navigate("/liste")}
+          >
             Annuler
           </button>
         </div>
