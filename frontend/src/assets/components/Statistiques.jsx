@@ -24,15 +24,57 @@ ChartJS.register(
   LineElement
 );
 
-export default function Statistiques() {
+export default function Statistiques({ apiUrl = "/api" }) {
   const [stagiaires, setStagiaires] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     axios
-      .get("http://localhost:5000/api/stagiaires")
-      .then((res) => setStagiaires(res.data))
-      .catch((err) => console.error(err));
-  }, []);
+      .get(`${apiUrl}/stagiaires`)
+      .then((res) => {
+        setStagiaires(res.data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Erreur lors du chargement:", err);
+        setError("Impossible de charger les statistiques");
+        setLoading(false);
+      });
+  }, [apiUrl]);
+
+  if (loading) {
+    return (
+      <div>
+        <h1 style={{ textAlign: "center", color: "#2563eb" }}>
+          Statistiques des stagiaires
+        </h1>
+        <p style={{ textAlign: "center" }}>Chargement des données...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div>
+        <h1 style={{ textAlign: "center", color: "#2563eb" }}>
+          Statistiques des stagiaires
+        </h1>
+        <p style={{ textAlign: "center", color: "#c00" }}>{error}</p>
+      </div>
+    );
+  }
+
+  if (stagiaires.length === 0) {
+    return (
+      <div>
+        <h1 style={{ textAlign: "center", color: "#2563eb" }}>
+          Statistiques des stagiaires
+        </h1>
+        <p style={{ textAlign: "center" }}>Aucune donnée disponible</p>
+      </div>
+    );
+  }
 
   // ---------------------- STATISTIQUES ----------------------
 

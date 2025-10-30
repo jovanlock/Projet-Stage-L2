@@ -7,6 +7,11 @@ import ListeStagiaires from "./assets/components/ListeStagiaires";
 import AjouterStagiaire from "./assets/components/AjouterStagiaire";
 import Statistiques from "./assets/components/Statistiques";
 
+// Configuration de l'URL de base pour l'API
+// En développement local : utiliser http://localhost:5000
+// En production Docker : utiliser /api (NGINX fera le proxy)
+const API_URL = process.env.REACT_APP_API_URL || "/api";
+
 export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [stagiaires, setStagiaires] = useState([]);
@@ -16,7 +21,7 @@ export default function App() {
   const fetchStagiaires = () => {
     setLoading(true);
     axios
-      .get("http://localhost:5000/api/stagiaires")
+      .get(`${API_URL}/stagiaires`)
       .then((res) => {
         setStagiaires(res.data);
         setLoading(false);
@@ -103,7 +108,7 @@ export default function App() {
                         <h3>Stagiaires actifs</h3>
                         <p>{stagiaires.filter(s => new Date(s.date_fin) >= new Date()).length}</p>
                       </div>
-                      
+
                       <div className="card">
                         <h3>Stagiaires terminés</h3>
                         <p>{stagiaires.filter(s => new Date(s.date_fin) < new Date()).length}</p>
@@ -116,19 +121,19 @@ export default function App() {
               {/* Liste des stagiaires */}
               <Route
                 path="/liste"
-                element={<ListeStagiaires stagiaires={stagiaires} />}
+                element={<ListeStagiaires stagiaires={stagiaires} apiUrl={API_URL} />}
               />
 
               {/* Ajouter stagiaire */}
               <Route
                 path="/ajouter"
-                element={<AjouterStagiaire refreshStagiaires={fetchStagiaires} />}
+                element={<AjouterStagiaire refreshStagiaires={fetchStagiaires} apiUrl={API_URL} />}
               />
 
               {/* Statistiques */}
               <Route
                 path="/statistiques"
-                element={<Statistiques stagiaires={stagiaires} />}
+                element={<Statistiques stagiaires={stagiaires} apiUrl={API_URL} />}
               />
             </Routes>
           </div>
